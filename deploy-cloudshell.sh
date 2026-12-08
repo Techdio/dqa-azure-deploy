@@ -11,7 +11,7 @@ REPLICA_TIMEOUT="${REPLICA_TIMEOUT:-14400}"
 CONTAINER_IMAGE="${CONTAINER_IMAGE:-ghcr.io/techdio/dqa-engine:latest}"
 TEMPLATE_URI="${TEMPLATE_URI:-https://raw.githubusercontent.com/Techdio/dqa-azure-deploy/main/azuredeploy-aca.json}"
 ACR_SERVER="${ACR_SERVER:-}"
-RESOURCE_GROUP="${RESOURCE_GROUP:-rg-dqa-engine}"
+RESOURCE_GROUP="${RESOURCE_GROUP:-}"
 
 SUB_NAME=$(az account show --query "name" -o tsv)
 SUB_ID=$(az account show --query "id" -o tsv)
@@ -33,6 +33,15 @@ fi
 
 if [[ -z "$ORG_URL" ]]; then
   read -r -p "Dataverse environment URL (e.g. https://yourorg.crm4.dynamics.com): " ORG_URL
+fi
+
+if [[ -z "$RESOURCE_GROUP" ]]; then
+  ORG_SLUG=$(echo "$ORG_URL" | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s#\..*$##' | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//' | cut -c1-40)
+  if [[ -n "$ORG_SLUG" ]]; then
+    RESOURCE_GROUP="rg-dqa-engine-${ORG_SLUG}"
+  else
+    RESOURCE_GROUP="rg-dqa-engine"
+  fi
 fi
 
 read -r -p "Azure Resource Group name [$RESOURCE_GROUP]: " RG_INPUT
