@@ -1,0 +1,115 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/0.1.2-preview/CreateUIDefinition.MultiVm.json#",
+  "handler": "Microsoft.Azure.CreateUIDef",
+  "version": "0.1.2-preview",
+  "parameters": {
+    "config": {
+      "isWizard": false,
+      "basics": {
+        "description": "Deploy the 3-lane, scale-to-zero Background Engine (Azure Container Apps Jobs, Service Bus Basic, Blob Storage, and Managed Identity) directly into your own Azure tenant."
+      }
+    },
+    "basics": [
+      {
+        "name": "orgUrl",
+        "type": "Microsoft.Common.TextBox",
+        "label": "Dataverse environment URL",
+        "placeholder": "https://yourorg.crm4.dynamics.com",
+        "toolTip": "Paste the environment URL copied from Scheduled Jobs > Engine setup.",
+        "constraints": {
+          "required": true,
+          "regex": "^https://[^\\s/]+/?$",
+          "validationMessage": "Enter a valid HTTPS Dataverse environment URL."
+        }
+      },
+      {
+        "name": "computeSize",
+        "type": "Microsoft.Common.DropDown",
+        "label": "Compute size per lane",
+        "defaultValue": "Standard (1 vCPU, 2 GB)",
+        "toolTip": "Billed per second only while jobs execute. All three lanes scale to zero when idle.",
+        "constraints": {
+          "allowedValues": [
+            { "label": "Small (0.5 vCPU, 1 GB)", "value": "Small" },
+            { "label": "Standard (1 vCPU, 2 GB)", "value": "Standard" },
+            { "label": "Large (2 vCPU, 4 GB)", "value": "Large" }
+          ],
+          "required": true
+        }
+      },
+      {
+        "name": "authMode",
+        "type": "Microsoft.Common.DropDown",
+        "label": "Authentication mode",
+        "defaultValue": "Managed Identity (recommended — no client secret)",
+        "constraints": {
+          "allowedValues": [
+            { "label": "Managed Identity (recommended — no client secret)", "value": "ManagedIdentity" },
+            { "label": "App registration (client ID and secret — cross-tenant)", "value": "ClientSecret" }
+          ],
+          "required": true
+        }
+      },
+      {
+        "name": "clientId",
+        "type": "Microsoft.Common.TextBox",
+        "label": "Application (client) ID",
+        "visible": "[equals(basics('authMode'), 'ClientSecret')]",
+        "constraints": { "required": "[equals(basics('authMode'), 'ClientSecret')]" }
+      },
+      {
+        "name": "clientSecret",
+        "type": "Microsoft.Common.PasswordBox",
+        "label": { "password": "Client secret" },
+        "visible": "[equals(basics('authMode'), 'ClientSecret')]",
+        "options": { "hideConfirmation": true },
+        "constraints": { "required": "[equals(basics('authMode'), 'ClientSecret')]" }
+      }
+    ],
+    "steps": [
+      {
+        "name": "advancedStep",
+        "label": "Advanced",
+        "elements": [
+          {
+            "name": "replicaTimeoutSeconds",
+            "type": "Microsoft.Common.DropDown",
+            "label": "Maximum job execution window",
+            "defaultValue": "4 hours (recommended)",
+            "constraints": {
+              "allowedValues": [
+                { "label": "2 hours", "value": 7200 },
+                { "label": "4 hours (recommended)", "value": 14400 },
+                { "label": "8 hours", "value": 28800 }
+              ]
+            }
+          },
+          {
+            "name": "containerImage",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Container image",
+            "defaultValue": "ghcr.io/techdio/dqa-engine:latest",
+            "toolTip": "Leave the default GitHub Container Registry image, or specify your private ACR mirror."
+          },
+          {
+            "name": "acrServer",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Private ACR server (optional)",
+            "placeholder": "mycorp.azurecr.io"
+          }
+        ]
+      }
+    ],
+    "outputs": {
+      "orgUrl": "[basics('orgUrl')]",
+      "location": "[location()]",
+      "computeSize": "[basics('computeSize')]",
+      "authMode": "[basics('authMode')]",
+      "clientId": "[basics('clientId')]",
+      "clientSecret": "[basics('clientSecret')]",
+      "replicaTimeoutSeconds": "[steps('advancedStep').replicaTimeoutSeconds]",
+      "containerImage": "[steps('advancedStep').containerImage]",
+      "acrServer": "[steps('advancedStep').acrServer]"
+    }
+  }
+}
