@@ -173,6 +173,12 @@ resource acaEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
   name: acaEnvName
   location: location
   properties: {
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
     appLogsConfiguration: {
       destination: 'log-analytics'
       logAnalyticsConfiguration: {
@@ -233,6 +239,7 @@ resource laneJobs 'Microsoft.App/jobs@2024-03-01' = [for (lane, idx) in lanes: {
   ]
   properties: {
     environmentId: acaEnv.id
+    workloadProfileName: 'Consumption'
     configuration: {
       triggerType: 'Event'
       replicaTimeout: replicaTimeoutSeconds
@@ -297,6 +304,7 @@ resource bootstrapJob 'Microsoft.App/jobs@2024-03-01' = {
   ]
   properties: {
     environmentId: acaEnv.id
+    workloadProfileName: 'Consumption'
     configuration: {
       triggerType: 'Manual'
       replicaTimeout: 600
@@ -349,6 +357,7 @@ resource sweepJob 'Microsoft.App/jobs@2024-03-01' = {
   ]
   properties: {
     environmentId: acaEnv.id
+    workloadProfileName: 'Consumption'
     configuration: {
       triggerType: 'Schedule'
       replicaTimeout: 600

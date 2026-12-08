@@ -212,6 +212,12 @@
       "location": "[parameters('location')]",
       "dependsOn": [ "[resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]" ],
       "properties": {
+        "workloadProfiles": [
+          {
+            "name": "Consumption",
+            "workloadProfileType": "Consumption"
+          }
+        ],
         "appLogsConfiguration": {
           "destination": "log-analytics",
           "logAnalyticsConfiguration": {
@@ -242,6 +248,7 @@
       ],
       "properties": {
         "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('acaEnvName'))]",
+        "workloadProfileName": "Consumption",
         "configuration": {
           "triggerType": "Event",
           "replicaTimeout": "[parameters('replicaTimeoutSeconds')]",
@@ -306,6 +313,7 @@
       ],
       "properties": {
         "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('acaEnvName'))]",
+        "workloadProfileName": "Consumption",
         "configuration": {
           "triggerType": "Manual",
           "replicaTimeout": 600,
@@ -348,6 +356,7 @@
       ],
       "properties": {
         "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('acaEnvName'))]",
+        "workloadProfileName": "Consumption",
         "configuration": {
           "triggerType": "Schedule",
           "replicaTimeout": 600,
