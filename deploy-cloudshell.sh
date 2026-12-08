@@ -54,9 +54,9 @@ if [[ "$AUTH_MODE" == "ClientSecret" ]]; then
   [[ -z "$CLIENT_SECRET" ]] && read -r -s -p "Entra ID Client Secret: " CLIENT_SECRET && echo ""
 fi
 
-REGISTERED=$(az provider list --query "[?registrationState=='Registered'].namespace" -o tsv 2>/dev/null || true)
+REGISTERED=$(az provider list --query "[?registrationState=='Registered'].namespace" -o tsv 2>/dev/null | tr -d '\r' || true)
 for NS in Microsoft.App Microsoft.ServiceBus Microsoft.Storage Microsoft.OperationalInsights Microsoft.ManagedIdentity; do
-  if ! echo "$REGISTERED" | grep -qi "^${NS}$"; then
+  if ! printf '%s\n' "$REGISTERED" | grep -qiFx "$NS"; then
     echo "Registering Azure resource provider $NS..."
     az provider register --namespace "$NS" --wait --output none
   fi
@@ -65,7 +65,7 @@ done
 echo "Ensuring resource group '$RESOURCE_GROUP' in '$LOCATION'..."
 az group create --name "$RESOURCE_GROUP" --location "$LOCATION" --output none
 
-echo "Deploying 3-lane scale-to-zero background engine (Container Apps Jobs + Service Bus Basic + Blob Storage)..."
+echo "Deploying 3-lane scale-to-zero background engine (first-time Container Apps Environment setup typically takes 10 to 15 minutes)..."
 OUTPUTS=$(az deployment group create \
   --resource-group "$RESOURCE_GROUP" \
   --template-uri "$TEMPLATE_URI" \
@@ -93,7 +93,7 @@ if [[ "$AUTH_MODE" == "ManagedIdentity" ]]; then
   echo "Next step in Power Platform Admin Center (https://admin.powerplatform.microsoft.com):"
   echo "  1. Open your environment > Settings > Users + permissions > Application users."
   echo "  2. Select New app user > Add an app > search by Client ID: $MI_CLIENT_ID"
-  echo "  3. Select the business unit and assign the required security role, then select Create."
+  echo "  3. Select the root business unit and assign the System Administrator security role, then select Create."
   echo ""
   read -r -p "Press Enter after adding the application user in Power Platform Admin Center..."
 fi
