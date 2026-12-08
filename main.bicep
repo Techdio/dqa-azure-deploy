@@ -5,7 +5,7 @@ param orgUrl string
 
 @description('Naming prefix for Azure resources (lowercase letters, digits, hyphens).')
 @minLength(3)
-@maxLength(24)
+@maxLength(20)
 param namePrefix string = 'dqa-${uniqueString(resourceGroup().id)}'
 
 @description('Azure region (recommended: match your Dataverse environment region).')
@@ -55,7 +55,7 @@ var memVal = computeSize == 'Small' ? '1Gi' : (computeSize == 'Large' ? '4Gi' : 
 var lanes = [
   {
     name: 'DuplicatesAndMerge'
-    jobName: '${cleanPrefix}-duplicates-merge'
+    jobName: '${cleanPrefix}-dupes-merge'
     queueName: 'dqa-duplicates-merge'
   }
   {
@@ -65,7 +65,7 @@ var lanes = [
   }
   {
     name: 'SystemMaintenance'
-    jobName: '${cleanPrefix}-system-maintenance'
+    jobName: '${cleanPrefix}-sys-maint'
     queueName: 'dqa-system-maintenance'
   }
 ]

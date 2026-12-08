@@ -15,7 +15,7 @@
       "type": "string",
       "defaultValue": "[format('dqa-{0}', uniqueString(resourceGroup().id))]",
       "minLength": 3,
-      "maxLength": 24,
+      "maxLength": 20,
       "metadata": {
         "description": "Naming prefix for Azure resources (lowercase letters, digits, hyphens)."
       }
@@ -100,9 +100,9 @@
     "cpuVal": "[if(equals(parameters('computeSize'), 'Small'), json('0.5'), if(equals(parameters('computeSize'), 'Large'), json('2.0'), json('1.0')))]",
     "memVal": "[if(equals(parameters('computeSize'), 'Small'), '1Gi', if(equals(parameters('computeSize'), 'Large'), '4Gi', '2Gi'))]",
     "lanes": [
-      { "name": "DuplicatesAndMerge", "jobName": "[format('{0}-duplicates-merge', variables('cleanPrefix'))]", "queueName": "dqa-duplicates-merge" },
+      { "name": "DuplicatesAndMerge", "jobName": "[format('{0}-dupes-merge', variables('cleanPrefix'))]", "queueName": "dqa-duplicates-merge" },
       { "name": "DataHealth", "jobName": "[format('{0}-data-health', variables('cleanPrefix'))]", "queueName": "dqa-data-health" },
-      { "name": "SystemMaintenance", "jobName": "[format('{0}-system-maintenance', variables('cleanPrefix'))]", "queueName": "dqa-system-maintenance" }
+      { "name": "SystemMaintenance", "jobName": "[format('{0}-sys-maint', variables('cleanPrefix'))]", "queueName": "dqa-system-maintenance" }
     ],
     "roleSbDataOwner": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '090c5cfd-751d-490a-894a-3ce6f1109419')]",
     "roleStorageBlobDataContributor": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
