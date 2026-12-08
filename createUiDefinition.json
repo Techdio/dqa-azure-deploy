@@ -108,6 +108,9 @@
       "clientId": "[basics('clientId')]",
       "clientSecret": "[basics('clientSecret')]",
       "replicaTimeoutSeconds": "[steps('advancedStep').replicaTimeoutSeconds]",
+      "duplicatesMergeConcurrency": 3,
+      "dataHealthConcurrency": 3,
+      "systemMaintenanceConcurrency": 2,
       "containerImage": "[steps('advancedStep').containerImage]",
       "acrServer": "[steps('advancedStep').acrServer]"
     }

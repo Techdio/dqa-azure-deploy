@@ -36,6 +36,21 @@ param replicaTimeoutSeconds int = 14400
 @maxValue(32)
 param detectionParallelism int = 8
 
+@description('Maximum concurrent jobs ceiling for Duplicates and Merge lane ($0 when unused; active cap is controlled inside Dynamics 365).')
+@minValue(1)
+@maxValue(3)
+param duplicatesMergeConcurrency int = 3
+
+@description('Maximum concurrent jobs ceiling for Data Health lane ($0 when unused; active cap is controlled inside Dynamics 365).')
+@minValue(1)
+@maxValue(3)
+param dataHealthConcurrency int = 3
+
+@description('Maximum concurrent jobs ceiling for System Maintenance lane ($0 when unused; active cap is controlled inside Dynamics 365).')
+@minValue(1)
+@maxValue(2)
+param systemMaintenanceConcurrency int = 2
+
 @description('Container image for the .NET 10 background engine. Override to mirror into your private ACR.')
 param containerImage string = 'ghcr.io/techdio/dqa-engine:latest'
 
@@ -57,16 +72,19 @@ var lanes = [
     name: 'DuplicatesAndMerge'
     jobName: '${cleanPrefix}-dupes-merge'
     queueName: 'dqa-duplicates-merge'
+    maxExecutions: duplicatesMergeConcurrency
   }
   {
     name: 'DataHealth'
     jobName: '${cleanPrefix}-data-health'
     queueName: 'dqa-data-health'
+    maxExecutions: dataHealthConcurrency
   }
   {
     name: 'SystemMaintenance'
     jobName: '${cleanPrefix}-sys-maint'
     queueName: 'dqa-system-maintenance'
+    maxExecutions: systemMaintenanceConcurrency
   }
 ]
 
@@ -251,7 +269,7 @@ resource laneJobs 'Microsoft.App/jobs@2025-01-01' = [for (lane, idx) in lanes: {
         replicaCompletionCount: 1
         scale: {
           minExecutions: 0
-          maxExecutions: 1
+          maxExecutions: lane.maxExecutions
           pollingInterval: 10
           rules: [
             {
@@ -280,6 +298,7 @@ resource laneJobs 'Microsoft.App/jobs@2025-01-01' = [for (lane, idx) in lanes: {
           env: concat(commonEnv, [
             { name: 'EngineRunMode', value: 'DrainOnce' }
             { name: 'EngineLane', value: lane.name }
+            { name: 'EngineLaneMaxConcurrency', value: string(lane.maxExecutions) }
           ])
         }
       ]
