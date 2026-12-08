@@ -207,7 +207,7 @@
     },
     {
       "type": "Microsoft.App/managedEnvironments",
-      "apiVersion": "2024-03-01",
+      "apiVersion": "2025-01-01",
       "name": "[variables('acaEnvName')]",
       "location": "[parameters('location')]",
       "dependsOn": [ "[resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]" ],
@@ -229,7 +229,7 @@
     },
     {
       "type": "Microsoft.App/jobs",
-      "apiVersion": "2024-03-01",
+      "apiVersion": "2025-01-01",
       "name": "[variables('lanes')[copyIndex()].jobName]",
       "location": "[parameters('location')]",
       "copy": { "name": "laneJobsCopy", "count": "[length(variables('lanes'))]" },
@@ -294,7 +294,7 @@
     },
     {
       "type": "Microsoft.App/jobs",
-      "apiVersion": "2024-03-01",
+      "apiVersion": "2025-01-01",
       "name": "[format('{0}-bootstrap', variables('cleanPrefix'))]",
       "location": "[parameters('location')]",
       "identity": {
@@ -339,7 +339,7 @@
     },
     {
       "type": "Microsoft.App/jobs",
-      "apiVersion": "2024-03-01",
+      "apiVersion": "2025-01-01",
       "name": "[format('{0}-sweep', variables('cleanPrefix'))]",
       "location": "[parameters('location')]",
       "identity": {

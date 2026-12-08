@@ -169,7 +169,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   }
 }
 
-resource acaEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
+resource acaEnv 'Microsoft.App/managedEnvironments@2025-01-01' = {
   name: acaEnvName
   location: location
   properties: {
@@ -222,7 +222,7 @@ var commonEnv = concat([
   { name: 'ClientSecret', secretRef: 'crm-client-secret' }
 ] : [])
 
-resource laneJobs 'Microsoft.App/jobs@2024-03-01' = [for (lane, idx) in lanes: {
+resource laneJobs 'Microsoft.App/jobs@2025-01-01' = [for (lane, idx) in lanes: {
   name: lane.jobName
   location: location
   identity: {
@@ -287,7 +287,7 @@ resource laneJobs 'Microsoft.App/jobs@2024-03-01' = [for (lane, idx) in lanes: {
   }
 }]
 
-resource bootstrapJob 'Microsoft.App/jobs@2024-03-01' = {
+resource bootstrapJob 'Microsoft.App/jobs@2025-01-01' = {
   name: '${cleanPrefix}-bootstrap'
   location: location
   identity: {
@@ -341,7 +341,7 @@ resource bootstrapJob 'Microsoft.App/jobs@2024-03-01' = {
   }
 }
 
-resource sweepJob 'Microsoft.App/jobs@2024-03-01' = {
+resource sweepJob 'Microsoft.App/jobs@2025-01-01' = {
   name: '${cleanPrefix}-sweep'
   location: location
   identity: {
