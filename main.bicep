@@ -235,6 +235,7 @@ var commonEnv = concat([
   { name: 'QueueDuplicatesAndMerge', value: 'dqa-duplicates-merge' }
   { name: 'QueueDataHealth', value: 'dqa-data-health' }
   { name: 'QueueSystemMaintenance', value: 'dqa-system-maintenance' }
+  { name: 'EngineTemplateVersion', value: '2' }
 ], authMode == 'ClientSecret' ? [
   { name: 'ClientId', value: clientId }
   { name: 'ClientSecret', secretRef: 'crm-client-secret' }

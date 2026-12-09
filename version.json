@@ -1,0 +1,7 @@
+{
+  "engineVersion": "2026.12.9.3",
+  "imageTag": "2026.12.9.3",
+  "templateVersion": 2,
+  "releasedUtc": "2026-12-09T00:00:00Z",
+  "highlights": "Table-aware concurrency (up to 3 parallel jobs per lane), maintenance windows, dynamic parallelism scale-up, and one-click reconnect."
+}
